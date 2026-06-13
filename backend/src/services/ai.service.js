@@ -1,4 +1,6 @@
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
 import { z } from "zod";
 import { GoogleGenAI } from "@google/genai";
 import puppeteer from "puppeteer";
@@ -357,17 +359,66 @@ Return a single JSON object with this EXACT structure — no additional fields:
 }
 
 
+function findBrowserExecutable() {
+    const configuredPath = process.env.PUPPETEER_EXECUTABLE_PATH?.trim();
+    if (configuredPath) {
+        return configuredPath;
+    }
+
+    const cacheRoot = path.join(process.cwd(), ".cache", "puppeteer");
+    const executableNames = ["chrome", "chrome-headless-shell", "chromium", "firefox"];
+
+    if (!fs.existsSync(cacheRoot)) {
+        return undefined;
+    }
+
+    const walk = (currentDir) => {
+        if (!fs.existsSync(currentDir)) {
+            return undefined;
+        }
+
+        const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+
+        for (const entry of entries) {
+            const entryPath = path.join(currentDir, entry.name);
+
+            if (entry.isDirectory()) {
+                const found = walk(entryPath);
+                if (found) {
+                    return found;
+                }
+                continue;
+            }
+
+            if (entry.isFile() && executableNames.includes(entry.name)) {
+                return entryPath;
+            }
+        }
+
+        return undefined;
+    };
+
+    return walk(cacheRoot);
+}
+
 async function generatePdfFromHtml(htmlContent){
     if (typeof htmlContent !== "string" || !htmlContent.trim()) {
         throw new Error("Resume HTML was empty");
     }
 
-    const browser = await puppeteer.launch({
+    const executablePath = findBrowserExecutable();
+    const launchOptions = {
         headless: true,
         args: process.env.NODE_ENV === "production"
             ? ["--no-sandbox", "--disable-setuid-sandbox"]
             : [],
-    });
+    };
+
+    if (executablePath) {
+        launchOptions.executablePath = executablePath;
+    }
+
+    const browser = await puppeteer.launch(launchOptions);
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" });
     const pdfBuffer = await page.pdf({ format: "A4",margin:{top:"15mm",bottom:"15mm",left:"10mm",right:"10mm"} });
