@@ -5,7 +5,27 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now }
+  plan: {
+    type: String,
+    enum: ["free", "pro", "lifetime"],
+    default: "free",
+  },
+  razorpayCustomerId: { type: String },
+  razorpaySubscriptionId: { type: String },
+  subscriptionStatus: {
+    type: String,
+    enum: ["active", "inactive", "cancelled", "expired"],
+    default: "inactive",
+  },
+  usageCount: { type: Number, default: 0 },
+  usageResetDate: { type: Date },
+  mockUsageCount: { type: Number, default: 0 },
+  mockUsageResetDate: { type: Date },
+  resumeUsageCount: { type: Number, default: 0 },
+  resumeUsageResetDate: { type: Date },
+  practiceUsageCount: { type: Number, default: 0 },
+  practiceUsageResetDate: { type: Date },
+  createdAt: { type: Date, default: Date.now },
 });
 
 // Hash password before saving

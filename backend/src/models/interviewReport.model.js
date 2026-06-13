@@ -92,7 +92,7 @@ const skillGapSchema = new mongoose.Schema({
 const preparationPlanSchema = new mongoose.Schema({
     day:{
          type:Number,
-         required: [true, "Day is required"]
+          required: [true, "Day is required"]
     },
     focus:{
         type: String,
@@ -101,6 +101,10 @@ const preparationPlanSchema = new mongoose.Schema({
     tasks:[{
         type: String,
         required:[true,"Task is required"]
+    }],
+    resources:[{
+        title:{type: String, required: true},
+        url:{type: String, required: true}
     }]
 },{_id: false})
 const interviewReportSchema = new mongoose.Schema({

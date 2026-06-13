@@ -1,8 +1,9 @@
 import { useState, useEffect, useEffectEvent } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import "../style/interview.scss";
 import { useInterview } from "../hooks/useInterview";
 import PageLoader from "../../../../components/PageLoader";
+import ThemeToggle from "../../../../components/ThemeToggle.jsx";
 
 // Icons
 const IconScore = () => (
@@ -85,7 +86,7 @@ const CircleScore = ({ score }) => {
   );
 };
 
-const TimelineItem = ({ day, focus, tasks }) => (
+const TimelineItem = ({ day, focus, tasks, resources }) => (
   <div className="interview__timeline-item">
     <div className="interview__timeline-marker" />
     <div className="interview__timeline-content">
@@ -96,6 +97,20 @@ const TimelineItem = ({ day, focus, tasks }) => (
           <li key={idx}>{task}</li>
         ))}
       </ul>
+      {resources && resources.length > 0 && (
+        <div className="interview__timeline-resources">
+          <strong>Resources:</strong>
+          <ul>
+            {resources.map((r, idx) => (
+              <li key={idx}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  {r.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </div>
 );
@@ -186,6 +201,9 @@ export default function Interview() {
              <svg height={"1rem"  } style={ {marginRight: "0.5rem"}} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M23.9996 12.0235C17.5625 12.4117 12.4114 17.563 12.0232 24H11.9762C11.588 17.563 6.4369 12.4117 0 12.0235V11.9765C6.4369 11.5883 11.588 6.43719 11.9762 0H12.0232C12.4114 6.43719 17.5625 11.5883 23.9996 11.9765V12.0235Z"></path></svg>
                {isDownloadingResume ? "Generating Resume..." : "Generate Resume"}
             </button> 
+        </div>
+        <div style={{ padding: "0.75rem" }}>
+          <ThemeToggle />
         </div>
       </aside>
 

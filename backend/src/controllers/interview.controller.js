@@ -1,9 +1,15 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import {PDFParse} from "pdf-parse";
+import path from "path";
+import { fileURLToPath } from "url";
 import {generateAiInterviewReport, generateResumePdf} from "../services/ai.service.js";
 import {interviewReportModel} from "../models/interviewReport.model.js"
+import userModel from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const STANDARD_FONT_URL = `file://${path.resolve(__dirname, "../../node_modules/pdfjs-dist/standard_fonts").replace(/\\/g, "/")}/`;
 
 const getAuthenticatedUserId = (req) => {
     const userId = req.user?.id || req.user?._id;
@@ -20,7 +26,15 @@ export const generateInterviewReportController =asyncHandler(async (req, res) =>
         throw new ApiError(400, "Resume PDF is required");
      }
 
-     const resumeContent = await (new PDFParse(Uint8Array.from(req.file.buffer))).getText();
+     const pdfData = new Uint8Array(req.file.buffer);
+     const originalWarn = console.warn;
+     console.warn = () => {};
+     const pdfParser = new PDFParse({
+       data: pdfData,
+       standardFontDataUrl: STANDARD_FONT_URL,
+     });
+     const resumeContent = await pdfParser.getText();
+     console.warn = originalWarn;
      
 
      const {selfDescription,jobDescription,jobTitle} = req.body
@@ -35,7 +49,6 @@ export const generateInterviewReportController =asyncHandler(async (req, res) =>
         selfDescription,
         jobDescription
      });
-   console.log("AI RAW RESPONSE:", interviewReportByAi);
      const userId = getAuthenticatedUserId(req);
      const interviewReport = await interviewReportModel.create({
           user: userId,
@@ -44,8 +57,10 @@ export const generateInterviewReportController =asyncHandler(async (req, res) =>
         resume: resumeContent.text,
         selfDescription,
         ...interviewReportByAi,
-      
+       
      });
+
+     await userModel.findByIdAndUpdate(userId, { $inc: { usageCount: 1 } });
 
      res.status(201).json(
         new ApiResponse(201, interviewReport, "Interview report generated successfully")
@@ -76,7 +91,7 @@ export const getAllInterviewReportController = asyncHandler(async (req, res) =>{
 
     const interviewReports = await interviewReportModel.find({
         user: userId
-    }).sort({ createdAt: -1 }).select("-__v -user -resume -jobDescription -selfDescription -technicalQuestions -behavioralQuestions -skillGap -preparationPlan -skillGap -preparationPlan");
+    }).sort({ createdAt: -1 }).select("-__v -user -resume -jobDescription -selfDescription -technicalQuestions -behavioralQuestions -skillGap -preparationPlan");
 
     if(!interviewReports || interviewReports.length === 0){
         throw new ApiError(404, "No interview reports found for this user");

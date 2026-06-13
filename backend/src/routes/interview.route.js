@@ -1,5 +1,6 @@
 import { Router } from "express"
 import { authUser } from "../middlewares/auth.middlewares.js";
+import { checkUsageLimit } from "../middlewares/usage.middleware.js";
 import { generateInterviewReportController } from "../controllers/interview.controller.js";
 import { getInterviewReportByIdController } from "../controllers/interview.controller.js";
 import { getAllInterviewReportController } from "../controllers/interview.controller.js";
@@ -16,7 +17,7 @@ const interviewRouter = Router();
  * self description, resume pdf, and the job description
  * @access Private
  */
-interviewRouter.post("/",authUser, upload.single("resume"), generateInterviewReportController)
+interviewRouter.post("/",authUser, checkUsageLimit, upload.single("resume"), generateInterviewReportController)
 
 
 /**

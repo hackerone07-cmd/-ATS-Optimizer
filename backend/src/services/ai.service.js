@@ -52,6 +52,10 @@ const interviewReportSchema = z.object({
             day: z.number(),
             focus: z.string(),
             tasks: z.array(z.string()),
+            resources: z.array(z.object({
+                title: z.string(),
+                url: z.string(),
+            })).optional(),
         })
     ).min(3),
 });
@@ -184,6 +188,7 @@ function normalizeInterviewReport(data = {}) {
                 day: index + 1,
                 focus: item,
                 tasks: [item],
+                resources: [],
             };
         }
 
@@ -191,10 +196,15 @@ function normalizeInterviewReport(data = {}) {
             .filter(task => typeof task === "string" && task.trim())
             .map(task => task.trim());
 
+        const resources = list(item?.resources)
+            .filter(r => r && typeof r.title === "string" && typeof r.url === "string")
+            .map(r => ({ title: r.title.trim(), url: r.url.trim() }));
+
         return {
             day: typeof item?.day === "number" ? item.day : index + 1,
             focus: text(item?.focus, `Preparation focus ${index + 1}`),
             tasks: tasks.length ? tasks : [DEFAULT_TASK],
+            resources,
         };
     });
 
@@ -277,7 +287,8 @@ Return a single JSON object with this EXACT structure — no additional fields:
     {
       "day": <number>,
       "focus": "<main theme for the day>",
-      "tasks": ["<specific actionable task with time estimate>", ...]
+      "tasks": ["<specific actionable task with time estimate>", ...],
+      "resources": [{"title": "<resource name>", "url": "<actual URL>"}, ...]
     }
   ]
 }
@@ -312,6 +323,7 @@ Return a single JSON object with this EXACT structure — no additional fields:
 - Final day: full mock interview simulation + confidence review + rest
 - Each day must have 3–5 tasks with realistic time estimates (e.g. "Practice 3 LeetCode medium graph problems (90 min)")
 - Structure must build logically: fundamentals → role-specific skills → interview practice → mock rounds
+- Each day must include 1-2 resources (tutorials, articles, videos) with real URLs (e.g., neetcode.io, roadmap.sh, youtube.com/watch?v=...)
 
 ## STRICT OUTPUT RULES
 - Start with { and end with } — no text before or after

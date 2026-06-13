@@ -1,107 +1,120 @@
+import { useState } from "react"
+import { Link, Navigate, useNavigate } from "react-router"
+import { useAuth } from "../hooks/useAuth"
+import PageLoader from "../../../components/PageLoader"
+import AuthShell from "./auth/AuthShell"
+import AuthField from "./auth/AuthField"
+import { authStories } from "./auth/authContent"
+import "../style/Auth.scss"
 
-import React, { useState } from "react";
-import "../auth.form.scss"
-import { useNavigate,Link, Navigate } from "react-router";
-import { useAuth } from "../hooks/useAuth";
-import PageLoader from "../../../components/PageLoader";
-
-
-const Login = () => {
-
-
-  const {user, isInitializing, isAuthenticating, handleLogin} = useAuth();
-    
-const navigate  = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState({});
-  const [serverError, setServerError] = useState("");
+export default function Login() {
+  const { user, isInitializing, isAuthenticating, handleLogin } = useAuth()
+  const navigate = useNavigate()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errors, setErrors] = useState({})
+  const [serverError, setServerError] = useState("")
 
   const validate = () => {
-    const newErrors = {};
-    if (!email) newErrors.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(email)) newErrors.email = "Invalid email format";
+    const validationErrors = {}
 
-    if (!password) newErrors.password = "Password is required";
-    else if (password.length < 6) newErrors.password = "Password must be at least 6 characters";
+    if (!email) validationErrors.email = "Email is required"
+    else if (!/\S+@\S+\.\S+/.test(email)) validationErrors.email = "Invalid email format"
 
-    return newErrors;
-  };
+    if (!password) validationErrors.password = "Password is required"
+    else if (password.length < 6) validationErrors.password = "Password must be at least 6 characters"
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setServerError("");
-
-  const validationErrors = validate();
-  if (Object.keys(validationErrors).length > 0) {
-    setErrors(validationErrors);
-    return;
+    return validationErrors
   }
-  setErrors({});
 
-  const result = await handleLogin({
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setServerError("")
+
+    const validationErrors = validate()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      return
+    }
+
+    setErrors({})
+
+    const result = await handleLogin({
       email: email.trim(),
-      password: password.trim()
-    });
+      password: password.trim(),
+    })
 
-  if (result.success) {
-    navigate("/workspace");
-    return;
+    if (result.success) {
+      navigate("/workspace")
+      return
+    }
+
+    setServerError(result.message || "Login failed")
   }
 
-  setServerError(result.message || "Login failed");
-};
+  if (isInitializing) {
+    return (
+      <PageLoader
+        eyebrow="Session check"
+        title="Opening sign in"
+        description="We are checking whether you already have an active session."
+      />
+    )
+  }
 
-if(isInitializing){
-  return (
-    <PageLoader
-      eyebrow="Session check"
-      title="Opening sign in"
-      description="We’re checking whether you already have an active session."
-    />
-  )
-}
+  if (user) {
+    return <Navigate to="/workspace" replace />
+  }
 
-if (user) {
-  return <Navigate to="/workspace" replace />;
-}
-    
+  const story = authStories.login
 
   return (
-    <div id="form-container">
-      <form onSubmit={handleSubmit} id="form-box">
-        <p id="form-kicker">Interview Prep Workspace</p>
-        <h2 id="form-title">Welcome back</h2>
-        <p id="form-subtitle">Sign in to continue building focused, role-specific interview plans.</p>
+    <AuthShell
+      mode="login"
+      story={story}
+      panelEyebrow="Sign in"
+      panelTitle="Continue to your workspace"
+      panelDescription="Use the same account you already rely on for reports, practice sessions, and plans."
+    >
+      <form onSubmit={handleSubmit} className="auth-form" noValidate>
+        {serverError && (
+          <p className="auth-form__error" role="alert">
+            {serverError}
+          </p>
+        )}
 
-        {serverError && <p id="server-error">{serverError}</p>}
+        <div className="auth-form__fields">
+          <AuthField
+            id="login-email"
+            label="Email"
+            type="email"
+            placeholder="name@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            error={errors.email}
+          />
 
-        <input
-          id="email-input"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {errors.email && <p id="email-error">{errors.email}</p>}
+          <AuthField
+            id="login-password"
+            label="Password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            error={errors.password}
+          />
+        </div>
 
-        <input
-          id="password-input"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {errors.password && <p id="password-error">{errors.password}</p>}
-
-        <button id="form-button" type="submit" disabled={isAuthenticating}>
+        <button className="auth-form__submit" type="submit" disabled={isAuthenticating}>
           {isAuthenticating ? "Signing in..." : "Continue to workspace"}
         </button>
-         <p id="p">Don't have an account? <Link id="a" to={"/register"}>Create one</Link></p>
-      </form>
-     
-    </div>
-  );
-};
 
-export default Login;
+        <p className="auth-form__footer">
+          Don't have an account? <Link className="auth-form__link" to="/register">Create one</Link>
+        </p>
+      </form>
+    </AuthShell>
+  )
+}

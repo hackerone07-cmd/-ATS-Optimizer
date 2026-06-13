@@ -1,0 +1,99 @@
+.not-found {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at top left, rgba(77, 208, 199, 0.16), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(244, 162, 97, 0.12), transparent 28%),
+    linear-gradient(180deg, #08131f 0%, #0d1b2a 100%);
+}
+
+.not-found__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30rem;
+  height: 30rem;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(90px);
+  background: radial-gradient(circle, rgba(77, 208, 199, 0.12) 0%, rgba(244, 162, 97, 0.08) 50%, transparent 70%);
+}
+
+.not-found__card {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  background: rgba(10, 18, 31, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
+  padding: 3rem 2.5rem;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(16px);
+  max-width: 400px;
+}
+
+.not-found__code {
+  display: block;
+  font-size: 5rem;
+  font-weight: 800;
+  color: #4dd0c7;
+  line-height: 1;
+  margin-bottom: 1rem;
+  opacity: 0.25;
+}
+
+.not-found__card h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.5rem;
+  color: #f7fafc;
+}
+
+.not-found__card p {
+  color: #a9b4c2;
+  margin: 0 0 1.5rem;
+  line-height: 1.6;
+}
+
+.not-found__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8125rem 1.75rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4dd0c7 0%, #1d7f86 100%);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(29, 127, 134, 0.28);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(29, 127, 134, 0.38);
+  }
+}
+
+.light-theme .not-found {
+  background:
+    radial-gradient(circle at top left, rgba(77, 208, 199, 0.12), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(244, 162, 97, 0.1), transparent 28%),
+    linear-gradient(180deg, #eef3f7 0%, #f8fafc 100%);
+}
+
+.light-theme .not-found__card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.1);
+}
+
+.light-theme .not-found__card h1 {
+  color: #18181b;
+}

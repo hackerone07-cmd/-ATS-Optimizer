@@ -12,13 +12,13 @@ export default function PageLoader({
         <h1 className="page-loader__title">{title}</h1>
         <p className="page-loader__description">{description}</p>
 
-        <div className="page-loader__progress" aria-hidden="true">
+        <div className="page-loader__pulse" aria-hidden="true">
+          <span />
+          <span />
           <span />
         </div>
 
-        <div className="page-loader__signals" aria-hidden="true">
-          <span />
-          <span />
+        <div className="page-loader__progress" aria-hidden="true">
           <span />
         </div>
       </div>
